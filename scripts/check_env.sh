@@ -57,7 +57,7 @@ fi
 
 # 2. Bộ nhớ, swap, zram và dung lượng đĩa (chỉ đọc)
 sep "2. RAM, SWAP, ZRAM & ĐĨA"
-printf '--- free -m ---\n'
+printf -- '--- free -m ---\n'
 run_if_exists free -m
 printf '\n--- swapon --show ---\n'
 run_if_exists swapon --show
@@ -178,7 +178,7 @@ PACKAGES=(
     xdg-desktop-portal-gtk
 )
 
-printf '--- Trạng thái đã cài (dpkg-query) ---\n'
+printf -- '--- Trạng thái đã cài (dpkg-query) ---\n'
 if command -v dpkg-query >/dev/null 2>&1; then
     for pkg in "${PACKAGES[@]}"; do
         status="$(dpkg-query -W -f='${Status} | ${Version} | ${Architecture}' "$pkg" 2>/dev/null || true)"

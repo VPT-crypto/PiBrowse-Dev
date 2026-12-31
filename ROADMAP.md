@@ -4,7 +4,7 @@ Dự án được phát triển tuần tự qua **7 giai đoạn**. Mỗi giai �
 
 | Giai đoạn | Tên giai đoạn | Trạng thái | Tiêu chí hoàn thành |
 | --- | --- | --- | --- |
-| 1 | Kiểm tra môi trường Raspberry Pi và thư viện | **Đang thực hiện** | Thu thập kết quả `scripts/check_env.sh` trên Pi Zero 2 W thật; xác nhận `armhf`, Trixie, RAM trống, sandbox (`bwrap`, `xdg-dbus-proxy`), khả năng cài `libgtk-4-dev` và `libwebkitgtk-6.0-dev`. Nếu `webkitgtk-6.0` không tương thích thì dừng và báo cáo. |
+| 1 | Kiểm tra môi trường Raspberry Pi và thư viện | **Đạt có điều kiện (chờ cài 3 gói dev + smoke test)** | Đã thu thập `scripts/check_env.sh` trên Pi Zero 2 W thật: xác nhận `armhf`, Raspbian 13 Trixie, `X11 + Openbox`, `VC4 V3D 2.1`, `bwrap`/`xdg-dbus-proxy`, runtime `libgtk-4-1 4.18.6` & `libwebkitgtk-6.0-4 2.48.0-1+rpi1` đã cài. Còn thiếu `cmake`, `libgtk-4-dev`, `libwebkitgtk-6.0-dev` (chờ xin phép cài) và smoke test runtime (sandbox `bwrap`, `GSK_RENDERER`, WebKit trên X11/VC4). |
 | 2 | Tạo cửa sổ GTK4 đầu tiên | Chưa bắt đầu | Tạo `CMakeLists.txt` tối thiểu và `src/main.cpp` mở cửa sổ GTK4 cơ bản; biên dịch sạch (`-j1`, `Release`) và chạy ổn định trên Pi. |
 | 3 | Tích hợp WebKitGTK 6.0 | Chưa bắt đầu | Nhúng `WebKitWebView` với `WebKitNetworkSession`/`WebKitWebContext` dùng chung, bật JS, tải được một trang web mẫu; kiểm tra `web-process-terminated` và `load-failed`. |
 | 4 | Dựng giao diện PiBrowse | Chưa bắt đầu | Áp dụng `assets/style.css` phong cách Chrome + macOS tối giản: thanh tab tối, 3 nút đỏ/vàng/xanh, tab bo góc, thanh địa chỉ bo tròn, Back/Forward/Reload, vùng web nền trắng, không animation dư thừa. |

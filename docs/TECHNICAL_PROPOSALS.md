@@ -48,8 +48,8 @@
 
 ## TP-04: Profile launcher cấu hình renderer / DMA-BUF cho VideoCore IV
 
-- **Vấn đề:** Trên Pi Zero 2 W (VideoCore IV / OpenGL ES 2.0 + Wayland), sự kết hợp mặc định giữa GTK4 GSK renderer và WebKitGTK DMA-BUF renderer có thể gặp lỗi màn hình trắng, vỡ hình hoặc hiệu năng kém.
-- **Giải pháp:** Chỉ khi kiểm thử thực tế phát hiện lỗi, tạo script khởi chạy riêng (ví dụ `scripts/run_compat.sh`) để người dùng thử nghiệm/kích hoạt các biến như `GSK_RENDERER` (`ngl`/`gl`/`cairo`), `WEBKIT_DISABLE_DMABUF_RENDERER=1` hoặc `WEBKIT_DISABLE_COMPOSITING_MODE=1` mà không hardcode `setenv()` trong mã nguồn chính.
+- **Vấn đề:** Thực tế trên Pi Zero 2 W (`X11 + Openbox`, `Broadcom VC4 V3D 2.1` chỉ có OpenGL `2.1` / OpenGL ES `2.0`), **GTK 4.18 đã loại bỏ legacy GL renderer**, đồng thời DMA-BUF/compositing của WebKitGTK `2.48.0` trên X11/VC4 có thể gây màn hình trắng, vỡ hình hoặc hiệu năng kém.
+- **Giải pháp:** Chỉ khi smoke test thực tế phát hiện lỗi, tạo script khởi chạy riêng (ví dụ `scripts/run_compat.sh`) để người dùng thử nghiệm/kích hoạt các biến như `GSK_RENDERER=cairo`, `WEBKIT_DISABLE_DMABUF_RENDERER=1` hoặc `WEBKIT_DISABLE_COMPOSITING_MODE=1` mà không hardcode `setenv()` trong mã nguồn chính.
 - **Ưu điểm:** Giữ mã nguồn sạch, dễ đối chiếu A/B khi chẩn đoán lỗi đồ họa trên thiết bị thật.
 - **Nhược điểm:** Buộc người dùng chọn đúng profile nếu chế độ mặc định lỗi; fallback sang software/Cairo có thể làm chậm cuộn trang.
 - **Ảnh hưởng đến RAM và CPU:** Tắt tăng tốc phần cứng/DMA-BUF thường chuyển tải sang CPU Cortex-A53 nhưng đôi khi giảm bộ nhớ đồ họa *(chưa đo)*.

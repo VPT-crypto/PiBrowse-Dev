@@ -25,7 +25,8 @@ Tài liệu này ghi lại phương án kiến trúc đã được thống nhấ
 
 ## 3. Quyết định thiết kế GTK4 & Giao diện
 
-- **Cửa sổ & 3 nút đỏ/vàng/xanh (CSD):** Dùng `GtkHeaderBar` ở vùng thanh tab trên cùng. Cần đảm bảo vùng kéo cửa sổ (`GtkWindowHandle`) không chặn sự kiện click của 3 nút đỏ/vàng/xanh, tiêu đề tab, nút `+` và nút `×`. Phương án ưu tiên là tắt title buttons mặc định của header bar và dùng 3 `GtkButton` riêng (ổn định màu sắc không phụ thuộc icon theme hệ thống), hoặc tùy biến CSS `GtkWindowControls` — sẽ xác nhận hành vi thực tế trên `labwc`/Wayland ở Giai đoạn 4.
+- **Cửa sổ & 3 nút đỏ/vàng/xanh (CSD trên X11 + Openbox):** Môi trường thực tế chạy **X11 + Openbox** (`Xorg :0`), không phải Wayland/`labwc`. Dùng `gtk_window_set_titlebar()` (`GtkHeaderBar` CSD) để bỏ khung server-side của Openbox, **không** bo góc hoặc đổ bóng ở `window` cấp ngoài (X11/Openbox thường không chạy alpha compositor nên dễ tạo góc vuông/viền đen). Chỉ bo góc tab, thanh địa chỉ và nút bên trong thanh tab nền đặc. Ưu tiên 3 `GtkButton` riêng (tắt `show-title-buttons`) để giữ màu macOS ổn định bất kể theme LXDE/Openbox; cần kiểm chứng `GtkWindowHandle` trên Openbox không nuốt sự kiện click nút và double-click phóng to.
+- **Renderer đồ họa (GTK 4.18 trên `VC4 V3D 2.1`):** GTK 4.18 đã **loại bỏ legacy GL renderer**, nâng yêu cầu tăng tốc phần cứng lên OpenGL 3.3+ / OpenGL ES 3.0+ / Vulkan. Do Pi Zero 2 W chỉ có **OpenGL 2.1 / OpenGL ES 2.0**, GTK4 sẽ phải fallback về **Cairo (render bằng CPU)**. Vì vậy càng phải giữ UI/CSS tối giản tuyệt đối (không shadow, không blur, không animation). Chưa hardcode `GSK_RENDERER` trong code trước khi chạy smoke test thật.
 - **Tab mới trắng (Lazy-Init):** Khi người dùng nhấn `+`, hiển thị trang trắng thuần GTK (`GtkBox` nền trắng) và **chưa khởi tạo `WebKitWebView`**. Nhờ vậy không phát sinh thêm `WebKitWebProcess` khi chỉ mở tab chờ; `WebKitWebView` chỉ được tạo khi người dùng nhập URL hoặc tìm kiếm.
 - **Không animation không cần thiết:** `GtkStack` bắt buộc đặt `GTK_STACK_TRANSITION_TYPE_NONE`. Không dùng `GtkSpinner` quay liên tục trên các tab nền để tránh vòng lặp vẽ lại (redraw loop) gây tốn CPU; chỉ hiển thị `GtkProgressBar` mảnh 2px cho tab đang active.
 - **Cuộn trang:** Không bọc `WebKitWebView` trong `GtkScrolledWindow` (trong GTK4, `WebKitWebView` tự quản lý cuộn).
@@ -57,8 +58,12 @@ Tài liệu này ghi lại phương án kiến trúc đã được thống nhấ
 - Tìm thư viện qua `find_package(PkgConfig REQUIRED)` với `IMPORTED_TARGET` cho `gtk4` và `webkitgtk-6.0`.
 - Tách `url_utils` thành thư viện tĩnh riêng để dễ kiểm thử đơn vị độc lập trên máy host/Windows.
 - Giữ nguyên cờ biên dịch hệ thống / `pkg-config` để đảm bảo tương thích `time64` (`t64`) trên Debian 13 Trixie `armhf`.
-- **Tránh OOM khi biên dịch trực tiếp trên RAM 512 MB:**
-  - Khuyến nghị build tuần tự **`-j1`**.
+- **Tránh OOM khi biên dịch trực tiếp trên Pi (`425 MiB` tổng / `194 MiB` khả dụng):**
+  - Đã có sẵn `ninja-build 1.12.1`; lưu ý `ninja` mặc định chạy song song theo `nproc=4` rất dễ gây OOM. Bắt buộc dùng **`-j1`** tường minh:
+    ```bash
+    cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+    cmake --build build -j1
+    ```
   - Ưu tiên cấu hình `Release` (`-O2`, không dùng debug symbols `-g` đầy đủ).
   - **Không** bật LTO (Link-Time Optimization).
 

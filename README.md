@@ -2,15 +2,16 @@
 
 **PiBrowse** là trình duyệt web nhẹ, hiện đại và đa năng được phát triển bằng **C++**, **GTK4**, **WebKitGTK 6.0**, **CMake** và **GTK CSS**, hướng tới hoạt động ổn định trên **Raspberry Pi Zero 2 W (RAM 512 MB)**.
 
-> **Trạng thái hiện tại:** Đang ở **Giai đoạn 1 — Kiểm tra môi trường Raspberry Pi và thư viện**. Workspace, tài liệu, cấu trúc Git local và script kiểm tra môi trường đã được khởi tạo; **chưa viết mã nguồn ứng dụng** cho đến khi hoàn tất kiểm chứng thực tế trên thiết bị mục tiêu.
+> **Trạng thái hiện tại:** Đang hoàn tất **Giai đoạn 1 — Kiểm tra môi trường Raspberry Pi và thư viện**. Đã xác nhận thực tế trên **Raspberry Pi Zero 2 W Rev 1.0**: `Raspbian GNU/Linux 13 (trixie)`, `armhf` 32-bit, `X11 + Openbox`, `VC4 V3D 2.1`, runtime `libgtk-4-1 4.18.6+ds-2` và `libwebkitgtk-6.0-4 2.48.0-1+rpi1` đã cài sẵn. Chỉ còn thiếu **3 gói**: `cmake`, `libgtk-4-dev`, `libwebkitgtk-6.0-dev` (chờ người dùng duyệt trước khi cài và chạy smoke test). **Chưa viết mã nguồn ứng dụng.**
 
 ## Môi trường mục tiêu
 
-- Thiết bị: Raspberry Pi Zero 2 W
-- RAM vật lý: 512 MB
-- Hệ điều hành: Raspberry Pi OS Trixie (Debian 13)
-- Kiến trúc: ARM 32-bit `armhf`
-- CPU: BCM2710A1 (ARM Cortex-A53)
+- Thiết bị: Raspberry Pi Zero 2 W Rev 1.0
+- RAM vật lý: 512 MB (thực dùng OS: `425 MiB`; khả dụng nền X11/Openbox khi kiểm tra: `194 MiB`; `zram0`: `850 MiB` nén `zstd`)
+- Hệ điều hành: Raspbian GNU/Linux 13 (trixie, Debian 13.6) — kernel `6.18.50+rpt-rpi-v7 armv7l`
+- Kiến trúc: ARM 32-bit `armhf` (`LONG_BIT=32`, có foreign arch `arm64` nhưng giữ nguyên `armhf`)
+- CPU: BCM2710A1 (ARM Cortex-A53, 4 nhân)
+- Đồ họa & hiển thị thực tế: **X11 + Openbox** (`Xorg :0`), GPU **Broadcom VC4 V3D 2.1** (Mesa `26.2.2`, OpenGL `2.1` / **OpenGL ES `2.0`**)
 
 ## Công nghệ bắt buộc
 
