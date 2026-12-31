@@ -167,9 +167,11 @@ After modifying C++ code or style.css:
 4. Reinstall:
    sudo dpkg -i pibrowse_0.1.0_armhf.deb
 
-## 11. Final package tree
+## 11. Reference package tree (for verification only)
 
-After completing the steps, pkg/ looks like:
+After completing the steps, the `pkg/` directory should contain something similar to the following structure. This is a reference example for checking that files are placed correctly; the exact layout may vary if you add extra resources later.
+
+Example:
 
 pkg/
 ├── DEBIAN/
@@ -182,6 +184,11 @@ pkg/
         │   └── style.css
         └── applications/
             └── pibrowse.desktop
+
+You can quickly verify the package tree with:
+  find pkg -maxdepth 4 -type f | sort
+
+Do not treat the example as a strict requirement: only the `DEBIAN/control` file and the files referenced by your `.desktop` entry and application runtime are required.
 
 ## 12. Notes
 
