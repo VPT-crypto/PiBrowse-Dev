@@ -48,14 +48,16 @@
 
 ## TP-04: Profile launcher cấu hình renderer / DMA-BUF cho VideoCore IV
 
-- **Vấn đề:** Thực tế trên Pi Zero 2 W (`X11 + Openbox`, `Broadcom VC4 V3D 2.1` chỉ có OpenGL `2.1` / OpenGL ES `2.0`), **GTK 4.18 đã loại bỏ legacy GL renderer**, đồng thời DMA-BUF/compositing của WebKitGTK `2.48.0` trên X11/VC4 có thể gây màn hình trắng, vỡ hình hoặc hiệu năng kém.
-- **Giải pháp:** Chỉ khi smoke test thực tế phát hiện lỗi, tạo script khởi chạy riêng (ví dụ `scripts/run_compat.sh`) để người dùng thử nghiệm/kích hoạt các biến như `GSK_RENDERER=cairo`, `WEBKIT_DISABLE_DMABUF_RENDERER=1` hoặc `WEBKIT_DISABLE_COMPOSITING_MODE=1` mà không hardcode `setenv()` trong mã nguồn chính.
-- **Ưu điểm:** Giữ mã nguồn sạch, dễ đối chiếu A/B khi chẩn đoán lỗi đồ họa trên thiết bị thật.
-- **Nhược điểm:** Buộc người dùng chọn đúng profile nếu chế độ mặc định lỗi; fallback sang software/Cairo có thể làm chậm cuộn trang.
-- **Ảnh hưởng đến RAM và CPU:** Tắt tăng tốc phần cứng/DMA-BUF thường chuyển tải sang CPU Cortex-A53 nhưng đôi khi giảm bộ nhớ đồ họa *(chưa đo)*.
+- **Vấn đề:** Thực tế Giai đoạn 2 trên Pi Zero 2 W (`X11 + Openbox`, `Broadcom VC4 V3D 2.1`) cho thấy GTK 4.18 không tạo được GL context và tự fallback sang `GskVulkanRenderer` dùng **Vulkan phần mềm (`libvulkan_lvp.so` / Lavapipe + LLVM)** tốn **`89,524 kB` PSS** (so với `GSK_RENDERER=cairo` chỉ **`57,999 kB` PSS**, giảm **35.2% PSS** và **57.1% Private_Dirty**). Ngoài ra WebKitGTK `2.48.0` trên X11/VC4 vẫn có rủi ro DMA-BUF/compositing.
+- **Giải pháp:** Giữ mã nguồn sạch (không hardcode `setenv()` vội); sau khi đo thêm cùng `WebKitWebView` ở Giai đoạn 3, tạo script khởi chạy/desktop entry dùng `GSK_RENDERER=cairo` (và `WEBKIT_DISABLE_DMABUF_RENDERER=1` hoặc `WEBKIT_DISABLE_COMPOSITING_MODE=1` nếu thực nghiệm cho thấy cần thiết).
+- **Ưu điểm:** Giảm mạnh RAM và CPU ngay trên tầng UI (đã đo được -31.5 MB PSS ở Giai đoạn 2); dễ đối chiếu A/B khi chẩn đoán lỗi đồ họa trên thiết bị thật.
+- **Nhược điểm:** Cairo vẽ hoàn toàn trên CPU nên cần kiểm chứng độ mượt khi cuộn trang/tương tác kết hợp `WebKitWebView`.
+- **Ảnh hưởng đến RAM và CPU:**
+  - Giai đoạn 2 (chỉ GTK4): `cairo` giảm **31,525 kB PSS** (`89,524` → `57,999 kB`), giảm **12,700 kB Private_Dirty**, CPU 4s đầu giảm từ `25.2%` → `16.4%`.
+  - Giai đoạn 3 (kèm `WebKitWebView` + `cairo`): `pibrowse` giữ ở mức **`51,968–55,186 kB` PSS**; cảnh báo `Disabled hardware acceleration because GTK failed to initialize GL` xuất hiện ở chế độ WebKit mặc định và không xuất hiện khi bật `WEBKIT_DISABLE_DMABUF_RENDERER=1`. Chưa có phép đo A/B cùng một URL giữa hai chế độ WebKit.
 - **Độ phức tạp:** Thấp.
 - **Rủi ro tương thích:** Thấp (không thay đổi cấu hình hệ thống toàn cục).
-- **Trạng thái:** Đề xuất — chờ kiểm thử thực tế trên Pi Zero 2 W.
+- **Trạng thái:** **Chấp thuận cho profile launcher thử nghiệm** — kết quả A/B Giai đoạn 3 cho thấy `GSK_RENDERER=cairo` + `WEBKIT_DISABLE_DMABUF_RENDERER=1` tải xong `https://example.com`, còn WebKit mặc định chưa xong sau 8s (`WebKitWebProcess` `96.6%` CPU). Giữ dạng script launcher, không hardcode `setenv()` trong mã nguồn.
 
 ---
 
