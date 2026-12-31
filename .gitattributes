@@ -1,0 +1,7 @@
+# Đảm bảo xuống dòng kiểu Linux (LF) cho script chạy trên Raspberry Pi OS
+*.sh text eol=lf
+*.md text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf

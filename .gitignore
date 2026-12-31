@@ -1,0 +1,58 @@
+# Thư mục build & CMake
+build/
+build-*/
+out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+CMakeScripts/
+cmake_install.cmake
+compile_commands.json
+Makefile
+CTestTestfile.cmake
+Testing/
+install_manifest.txt
+
+# Tệp biên dịch C/C++
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.exe
+*.out
+*.pdb
+*.ilk
+
+# File môi trường & thông tin nhạy cảm (KHÔNG đưa lên Git)
+.env
+.env.*
+*.key
+*.pem
+*.crt
+*.p12
+secrets.*
+credentials.*
+*api_key*
+
+# IDE & trình soạn thảo
+.vscode/
+.idea/
+.cache/
+.clangd/
+*.swp
+*.swo
+*~
+
+# Hệ điều hành
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Log, profile tạm & kết quả thu thập thô trên Pi
+*.log
+logs/
+env-report-*.txt
+tmp/
+profile-tmp/
