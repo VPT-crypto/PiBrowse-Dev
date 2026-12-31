@@ -173,17 +173,10 @@ After completing the steps, the `pkg/` directory should contain something simila
 
 Example:
 
-pkg/
-├── DEBIAN/
-│   └── control
-└── usr/
-    ├── bin/
-    │   └── pibrowse
-    └── share/
-        ├── pibrowse/
-        │   └── style.css
-        └── applications/
-            └── pibrowse.desktop
+pkg/DEBIAN/control
+pkg/usr/bin/pibrowse
+pkg/usr/share/pibrowse/style.css
+pkg/usr/share/applications/pibrowse.desktop
 
 You can quickly verify the package tree with:
   find pkg -maxdepth 4 -type f | sort
