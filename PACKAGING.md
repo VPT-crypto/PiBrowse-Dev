@@ -67,7 +67,7 @@ Section: web
 Priority: optional
 Architecture: armhf
 Depends: libgtk-4-1, libwebkitgtk-6.0-4, bubblewrap, xdg-dbus-proxy
-Maintainer: VPT-crypto <vuphutrong942012@gmail.com>
+Maintainer: VPT-crypto
 Description: Lightweight GTK4 WebKitGTK 6.0 browser for Raspberry Pi Zero 2 W
 ' > pkg/DEBIAN/control
 
@@ -78,7 +78,7 @@ Field-by-field explanation:
 - Priority: optional — priority level.
 - Architecture: armhf — 32-bit architecture for Pi Zero 2 W.
 - Depends: required packages; if missing, installation will fail until installed.
-- Maintainer: maintainer contact.
+- Maintainer: maintainer name.
 - Description: short description.
 
 ## 5. Create the `.desktop` entry
