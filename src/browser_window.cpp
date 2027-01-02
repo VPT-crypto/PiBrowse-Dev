@@ -998,10 +998,11 @@ void BrowserWindow::open_history_dialog() {
         }
     }
 
-    auto* clear_ctx = new std::pair<SharedWebContext*, GtkWidget*>(&shared_, list);
+    using ClearHistoryCtx = std::pair<SharedWebContext*, GtkWidget*>;
+    auto* clear_ctx = new ClearHistoryCtx(&shared_, list);
     g_signal_connect_data(clear_btn, "clicked",
                           G_CALLBACK(+[](GtkButton*, gpointer d) {
-                              auto* p = static_cast<std::pair<SharedWebContext*, GtkWidget*>*>(d);
+                              auto* p = static_cast<ClearHistoryCtx*>(d);
                               p->first->storage().clear_history();
                               clear_box(p->second);
                               GtkWidget* empty = gtk_label_new("History cleared.");
@@ -1009,7 +1010,7 @@ void BrowserWindow::open_history_dialog() {
                               gtk_box_append(GTK_BOX(p->second), empty);
                           }),
                           clear_ctx,
-                          [](gpointer d, GClosure*) { delete static_cast<std::pair<SharedWebContext*, GtkWidget*>*>(d); },
+                          [](gpointer d, GClosure*) { delete static_cast<ClearHistoryCtx*>(d); },
                           G_CONNECT_DEFAULT);
 
     gtk_window_present(GTK_WINDOW(dlg));
