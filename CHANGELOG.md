@@ -1,39 +1,42 @@
-# Nhật ký thay đổi (CHANGELOG)
+# Changelog
 
-Tất cả các thay đổi đáng chú ý của dự án **PiBrowse** được ghi nhận tại đây.
+All notable changes to **PiBrowse** are documented in this file.
 
-## [Chưa phát hành] — Giai đoạn 1 (Khởi tạo dự án)
+## [1.0.0] — 2027-01-03 (Full Lightweight Overhaul & English Docs)
 
-### Đã thêm
-- Khởi tạo workspace tại `C:\Users\trong.kk\.gemini\antigravity\scratch\PiBrowse`.
-- Thiết lập kho Git cục bộ với các nhánh: `main`, `develop`, `feature/gtk4-ui`, `feature/webkit-engine`, `feature/performance`, `feature/testing`, `docs`.
-- Thêm `.gitignore` và `.gitattributes` (đảm bảo định dạng dòng LF cho tệp `.sh` và tài liệu).
-- Tạo bộ tài liệu tiếng Việt:
-  - `README.md`
-  - `ARCHITECTURE.md` (tổng hợp phương án đồng thuận sau phản biện giữa `main`, `engineer`, `critic`)
-  - `ROADMAP.md`
-  - `BENCHMARKS.md` (biểu mẫu ghi nhận số đo thực tế, chưa có số liệu)
-  - `CHANGELOG.md`
-  - `docs/KNOWN_ISSUES.md`
-  - `docs/TECHNICAL_PROPOSALS.md`
-- Tạo script kiểm tra môi trường chỉ đọc `scripts/check_env.sh` (hỗ trợ kiểm tra OS, `armhf`/`t64`, RAM/swap/zram, đĩa, sandbox `bwrap`/`xdg-dbus-proxy`, Wayland/X11/GPU, `apt-cache policy`, `dpkg-query` và `pkg-config`).
+### Added
+- **Memory & speed engine (`src/web_view.{hpp,cpp}`):**
+  - Tight `WebKitMemoryPressureSettings` on `WebKitWebContext` (`180 MB`, conservative `0.35`, strict `0.55`, `kill = 0.0`, poll `3s`) and `WebKitNetworkSession` (`48 MB`).
+  - `WEBKIT_CACHE_MODEL_DOCUMENT_VIEWER` and `enable-page-cache = FALSE` to stop >400 MB memory growth and gradual slowdown across navigations.
+  - Native `WebKitUserContentFilterStore` ad/tracker shield (31 rules, compiled once and cached on disk, one-click toolbar toggle).
+  - Real `WebKitDownload` support (`decide-destination`, sanitized & deduplicated filenames in `~/Downloads`, progress, cancel, clear).
+  - Live `/proc/meminfo` & `/proc/self/statm` reader (zero subprocesses) powering toolbar RAM pill and memory popover.
+- **Video & media support:**
+  - Enabled HTML5 media, MSE (`enable-mediasource`), Media Capabilities, WebAudio, site-specific quirks, and user-gesture autoplay protection.
+  - Wired `enter-fullscreen` / `leave-fullscreen` to toggle fullscreen video cleanly.
+  - Added toggleable **Lite YouTube** (`youtube.com` -> `m.youtube.com`, default ON) and **Mobile User-Agent** (default OFF).
+- **Real-browser features & persistence (`src/storage.{hpp,cpp}`, `src/url_utils.{hpp,cpp}`, `src/tab_manager.{hpp,cpp}`, `src/browser_window.{hpp,cpp}`):**
+  - Plain-text persistence for settings, bookmarks (cap 200), and browsing history (cap 300).
+  - 5 selectable search engines (`DuckDuckGo Lite (HTML)`, `DuckDuckGo`, `Google`, `Brave Search`, `Wikipedia`).
+  - Auto/manual background tab hibernation (`☾`) with audio-playback protection (`♪`) and low-RAM trigger (`< 115 MB`).
+  - Find-in-page bar (`Ctrl+F`), page zoom (`Ctrl+=`/`-`/`0`), toggleable bookmarks bar (`Ctrl+Shift+B`), bookmark star (`Ctrl+D`), HTTPS/HTTP security badge, hover link status pill, middle-click tab close, `Ctrl+1..9` tab switching, reopen closed tab (`Ctrl+Shift+T`), TLS error warning page, and About/History/Bookmarks dialogs.
+  - `alive_token_` (`std::shared_ptr<bool>`) guard on async callbacks to prevent use-after-free when closing windows mid-operation.
+- **Launcher flags (`scripts/run_pibrowse.sh`):** added `MALLOC_ARENA_MAX=2` plus optional `--no-compositing` and `--allow-dmabuf` A/B flags.
 
-### Đã kiểm chứng thực tế trên Pi Zero 2 W (Giai đoạn 1)
-- Nhận và phân tích kết quả `scripts/check_env.sh` từ `Raspberry Pi Zero 2 W Rev 1.0` (`Raspbian GNU/Linux 13 trixie`, `armhf`, kernel `6.18.50+rpt-rpi-v7`, `X11 + Openbox`, `VC4 V3D 2.1` OpenGL `2.1`/GLES `2.0`, `425 MiB` total / `194 MiB` available, `libgtk-4-1 4.18.6+ds-2`, `libwebkitgtk-6.0-4 2.48.0-1+rpi1`, `bubblewrap 0.12.0`, `xdg-dbus-proxy 0.1.6`).
-- Sửa lỗi `printf: --: invalid option` ở 2 dòng trong `scripts/check_env.sh` bằng `printf --`.
-- Cập nhật `README.md`, `ARCHITECTURE.md`, `BENCHMARKS.md`, `ROADMAP.md`, `docs/KNOWN_ISSUES.md` và `docs/TECHNICAL_PROPOSALS.md` theo dữ liệu thật (đặc biệt lưu ý GTK 4.18 bỏ legacy GL/GLES 2.0, X11 + Openbox CSD, build `ninja` bắt buộc `-j1`, foreign arch `arm64`).
+### Changed
+- Converted all Markdown documentation (`README.md`, `ARCHITECTURE.md`, `BENCHMARKS.md`, `CHANGELOG.md`, `PACKAGING.md`, `ROADMAP.md`, `docs/*.md`) to **English**.
+- Upgraded `CMakeLists.txt` to `1.0.0`, static core library `pibrowse_core` (`url_utils.cpp`, `storage.cpp`), and CMake `install(...)` rules.
+- Removed invalid GTK4 CSS property (`text-align`) from `assets/style.css` and aligned menu labels via GTK widget alignment.
+- Updated `assets/pibrowse.desktop` with `GTK_A11Y=none` and `MALLOC_ARENA_MAX=2`.
 
-### Đã kiểm chứng thực tế trên Pi Zero 2 W (Giai đoạn 2 & 3)
-- **Giai đoạn 1 (cài toolchain):** Đã cài `cmake 3.31.6`, `libgtk-4-dev 4.18.6`, `libwebkitgtk-6.0-dev 2.48.0` (100% `:armhf`/`:all`, không kéo `arm64`; Mesa nâng từ `26.2.2` lên `26.2.8`).
-- **Giai đoạn 2 (GTK4 thuần):** Phát hiện GTK 4.18 trên `X11 + Openbox` / `VC4 V3D 2.1` tự fallback sang `GskVulkanRenderer` (`libvulkan_lvp.so`, `89,524 kB` PSS) so với `GSK_RENDERER=cairo` (`57,999 kB` PSS, giảm `-35.2%` PSS và `-57.1%` `Private_Dirty`).
-- **Giai đoạn 3 (PoC WebKitGTK 6.0):** Thêm `CMakeLists.txt` và `src/main.cpp` tối thiểu. Biên dịch sạch trên Pi (`GNU 14.2.0`, `-j1`, `Release`, 0 cảnh báo/0 lỗi). Kiểm chứng thành công:
-  - Sandbox `bubblewrap` (`bwrap` 2 tiến trình, ~`262–263 kB` PSS) chạy ổn định, không có lỗi `userns`.
-  - JavaScript hoạt động (`selftest` trả `title: JS_OK`).
-  - HTTPS/TLS hoạt động (`https://example.com` trả `title: Example Domain`).
-  - Tổng PSS 5 tiến trình: `138,329 kB` (~`135.1 MiB`) cho `selftest` và `159,242 kB` (~`155.5 MiB`) cho `example.com`; tiến trình UI `pibrowse` chỉ tốn `51,968–55,186 kB` PSS.
+## [0.2.0] — 2027-01-01 (Stage 4 UI & Packaging)
 
-### Chưa thực hiện
-- Chưa xác nhận trực quan bằng mắt thường nội dung hiển thị trên màn hình Pi ở Giai đoạn 3 (và phép đo A/B cùng 1 URL giữa WebKit mặc định vs `WEBKIT_DISABLE_DMABUF_RENDERER=1`).
-- Chưa xây dựng giao diện Chrome + macOS (Giai đoạn 4) và đầy đủ tab/điều hướng (Giai đoạn 5).
-- Chưa thay đổi cấu hình Raspberry Pi.
-- Chưa push lên GitHub.
+- Built initial minimal Chrome + macOS GTK4 UI shell and `.deb` packaging guide (`PACKAGING.md`).
+- Recorded real Pi Zero 2 W observation: 1 GitHub tab left `118 MiB` available; heavy video/browsing needed aggressive memory caps and media tuning.
+
+## [0.1.0] — 2026-12-31 (Stages 1–3)
+
+- Verified Raspberry Pi Zero 2 W (`Raspbian 13 trixie`, `armhf`, `X11 + Openbox`, `VC4 V3D 2.1`, `bwrap` sandbox).
+- Installed `cmake 3.31.6`, `libgtk-4-dev 4.18.6`, `libwebkitgtk-6.0-dev 2.48.0`.
+- Benchmarked `GskVulkanRenderer` (`89,524 kB` PSS) vs `GSK_RENDERER=cairo` (`57,999 kB` PSS, -35.2%).
+- Benchmarked WebKitGTK 6.0 PoC (`example.com` with `DISABLE_DMABUF_RENDERER=1`: `159,242 kB` total PSS; without it: stuck at `96.6%` CPU after 8s).

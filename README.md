@@ -1,123 +1,115 @@
 # PiBrowse
 
-**PiBrowse** là trình duyệt web nhẹ, hiện đại và đa năng được phát triển bằng **C++**, **GTK4**, **WebKitGTK 6.0**, **CMake** và **GTK CSS**, hướng tới hoạt động ổn định trên **Raspberry Pi Zero 2 W (RAM 512 MB)**.
+**PiBrowse** is a lightweight, full-featured, general-purpose web browser written in **C++17**, **pure GTK4**, **WebKitGTK 6.0**, **CMake**, and **GTK CSS**, engineered specifically for the **Raspberry Pi Zero 2 W (512 MB RAM, `armhf`)**.
 
-> **Trạng thái hiện tại:** Đang hoàn tất **Giai đoạn 1 — Kiểm tra môi trường Raspberry Pi và thư viện**. Đã xác nhận thực tế trên **Raspberry Pi Zero 2 W Rev 1.0**: `Raspbian GNU/Linux 13 (trixie)`, `armhf` 32-bit, `X11 + Openbox`, `VC4 V3D 2.1`, runtime `libgtk-4-1 4.18.6+ds-2` và `libwebkitgtk-6.0-4 2.48.0-1+rpi1` đã cài sẵn. Chỉ còn thiếu **3 gói**: `cmake`, `libgtk-4-dev`, `libwebkitgtk-6.0-dev` (chờ người dùng duyệt trước khi cài và chạy smoke test). **Chưa viết mã nguồn ứng dụng.**
+> **Current status:** **PiBrowse 1.0.0** source overhaul is complete — engineered to curb >400 MB RAM ballooning and gradual slowdown, add full HTML5/MSE video playback and real-browser features, and keep the UI crisp and lightweight. Ready to build and benchmark on Raspberry Pi Zero 2 W.
 
-## Môi trường mục tiêu
+## Target Environment
 
-- Thiết bị: Raspberry Pi Zero 2 W Rev 1.0
-- RAM vật lý: 512 MB (thực dùng OS: `425 MiB`; khả dụng nền X11/Openbox khi kiểm tra: `194 MiB`; `zram0`: `850 MiB` nén `zstd`)
-- Hệ điều hành: Raspbian GNU/Linux 13 (trixie, Debian 13.6) — kernel `6.18.50+rpt-rpi-v7 armv7l`
-- Kiến trúc: ARM 32-bit `armhf` (`LONG_BIT=32`, có foreign arch `arm64` nhưng giữ nguyên `armhf`)
-- CPU: BCM2710A1 (ARM Cortex-A53, 4 nhân)
-- Đồ họa & hiển thị thực tế: **X11 + Openbox** (`Xorg :0`), GPU **Broadcom VC4 V3D 2.1** (Mesa `26.2.2`, OpenGL `2.1` / **OpenGL ES `2.0`**)
+- Device: Raspberry Pi Zero 2 W Rev 1.0
+- RAM: 512 MB physical (`425 MiB` visible to OS; `194 MiB` available idle on X11/Openbox; `zram0`: `850 MiB` `zstd`)
+- OS: Raspbian GNU/Linux 13 (Trixie, Debian 13.6) — kernel `6.18.50+rpt-rpi-v7 armv7l`
+- Architecture: ARM 32-bit `armhf` (`LONG_BIT=32`, foreign arch `arm64` untouched)
+- CPU: BCM2710A1 (quad-core ARM Cortex-A53)
+- Graphics stack: **X11 + Openbox** (`Xorg :0`), **Broadcom VC4 V3D 2.1** (Mesa `26.2.8`, OpenGL `2.1` / OpenGL ES `2.0`)
 
-## Công nghệ bắt buộc
+## Mandatory Stack
 
-- C++ (C++17)
-- GTK4 thuần (không sử dụng `libadwaita`)
-- WebKitGTK 6.0 (nếu tương thích thực tế trên Raspberry Pi OS Trixie `armhf`; nếu không tương thích sẽ dừng và báo cáo trước khi đề xuất thay đổi)
-- CMake + `pkg-config`
+- C++17 (no external JSON/SQLite dependencies)
+- Pure GTK4 (no `libadwaita`)
+- WebKitGTK 6.0 (`2.48.0-1+rpi1` `armhf`)
+- CMake (`3.31.6`) + Ninja (`-j1`) + `pkg-config`
 - GTK CSS
 
-Không sử dụng: Electron, Chromium, QtWebEngine, engine Chromium nhúng, engine trình duyệt tự viết. Không đổi sang ARM64 hay thay hệ điều hành. Không tắt JavaScript để giảm RAM.
+Explicitly excluded: Electron, Chromium, QtWebEngine, embedded Chromium, custom browser engines. JavaScript remains **enabled**.
 
-## Thứ tự ưu tiên
+## Key Features (PiBrowse 1.0.0)
 
-1. Chạy ổn định
-2. Tiết kiệm RAM
-3. Tiết kiệm CPU
-4. Tương thích website
-5. Hỗ trợ JavaScript
-6. Giao diện hiện đại
+### Memory & Speed Engineering
+- **Tight `WebKitMemoryPressureSettings`** on both `WebKitWebContext` (`180 MB` ceiling, conservative `0.35`, strict `0.55`, poll `3s`, `kill_threshold = 0.0`) and `WebKitNetworkSession` (`48 MB` ceiling) so WebKit aggressively runs GC and releases caches before hitting ZRAM thrashing.
+- **Disabled Back/Forward page cache** (`enable-page-cache = FALSE`) and **`WEBKIT_CACHE_MODEL_DOCUMENT_VIEWER`** to stop old DOM trees and decoded bitmaps from piling up past 400 MB over time.
+- **Automatic background tab hibernation** (plus manual *Hibernate background tabs* button): sleeps idle background tabs (`120s`, cap `2` live web views, or immediately when system `MemAvailable < 115 MB`), protects audio-playing tabs (`♪`), and wakes hibernated tabs (`☾`) cleanly on click.
+- **One-click *Clear memory cache*** and live `/proc` RAM pill (`XXM free`) updated every 3 seconds with zero subprocesses.
+- **Native Ad & Tracker Shield** (`WebKitUserContentFilterStore`): compiled once and cached on disk, blocks common third-party ad/tracker domains with zero JavaScript overhead; toggleable in one click (`🛡`).
+- **`MALLOC_ARENA_MAX=2`** in launcher and `.desktop` entry to limit 32-bit `armhf` glibc heap fragmentation.
+- **Disabled software WebGL, WebRTC, media-stream, smooth scrolling, spell-check, and developer extras** to cut idle CPU redraw loops and RAM spikes.
 
-## Tính năng PiBrowse V1 (mục tiêu)
+### Video & Media Support
+- HTML5 `<video>` / `<audio>` enabled (`enable-media = TRUE`).
+- **Media Source Extensions (MSE)** enabled (`enable-mediasource = TRUE`) for streaming platforms.
+- **Media Capabilities API** enabled (`enable-media-capabilities = TRUE`) and `enable-webaudio = TRUE`.
+- **Site-specific quirks** enabled (`enable-site-specific-quirks = TRUE`).
+- **User-gesture autoplay guard** (`media-playback-requires-user-gesture = TRUE`) stops background tabs from burning CPU.
+- **Fullscreen video support** (`enter-fullscreen` / `leave-fullscreen` signals wired cleanly to hide/restore browser chrome).
+- **Lite YouTube mode** (toggleable, default ON): rewrites `youtube.com` / `www.youtube.com` URLs to lightweight `m.youtube.com` while preserving path and query parameters.
+- **Optional Mobile User-Agent** toggle in the RAM popover for lighter mobile layouts on heavy sites.
 
-- Hiển thị website với JavaScript được bật
-- Thanh địa chỉ nhập URL, tự nhận diện URL hoặc từ khóa tìm kiếm
-- Điều hướng: Back, Forward, Reload/Stop
-- Mở tab mới, đóng tab, chuyển tab
-- Trang tab mới hoàn toàn trắng (không tin tức, quảng cáo, hình nền)
-- Hiển thị trạng thái tải trang (thanh tiến độ mảnh)
-- Xử lý lỗi tải website và sự cố WebProcess an toàn
+### Full Browser Experience (Minimal Chrome + macOS Style)
+- Dark top tab bar (draggable on X11/Openbox) with red/yellow/green macOS window buttons, rounded tabs, lighter active tab, `+` button, `×` button, middle-click close, and horizontal scrolling.
+- Blank white new-tab page (lazy-init pure GTK box — zero news, ads, or wallpapers, zero `WebKitWebProcess` overhead until navigation).
+- Rounded address pill with HTTPS/HTTP security badge, **5 selectable search engines** (`DuckDuckGo Lite (HTML)`, `DuckDuckGo`, `Google`, `Brave Search`, `Wikipedia`), and bookmark star (`★`/`☆`).
+- Back, Forward, Reload/Stop (`↻`/`✕`), thin 2px loading progress bar, subtle bottom-left link hover pill.
+- **Bookmarks manager & toggleable Bookmarks bar** (`Ctrl+Shift+B`, `Ctrl+D`, plain TSV storage).
+- **Browsing history** (`Ctrl+H`, capped at 300 entries, plain TSV storage, one-click clear).
+- **Real file downloads** (`Ctrl+J`) via `WebKitDownload` to `~/Downloads` with filename sanitization, deduplication, progress bar, and cancel button.
+- **Find in page** (`Ctrl+F`) using `WebKitFindController` (case-sensitive toggle, next/prev, `Esc` to close).
+- **Page zoom** (`Ctrl+=`/`+`, `Ctrl+-`, `Ctrl+0`), **Fullscreen** (`F11`), **Reopen closed tab** (`Ctrl+Shift+T`).
+- **Crash & TLS error safety**: static GTK recovery page on `web-process-terminated` (never auto-reloads) and strict TLS warning page on invalid certificates.
+- **Keyboard shortcuts:** `Ctrl+T`, `Ctrl+W`, `Ctrl+Shift+T`, `Ctrl+L`, `Ctrl+R`/`F5`, `Esc`, `Ctrl+F`, `Ctrl+D`, `Ctrl+H`, `Ctrl+J`, `Ctrl+Shift+B`, `Ctrl+1..9`, `Ctrl+Tab`/`Ctrl+Shift+Tab`, `Alt+Left`/`Alt+Right`, `F11`, `Ctrl+=`/`-`/`0`.
 
-## Phong cách giao diện
-
-Kết hợp phong cách Chrome và macOS tối giản, hạn chế animation và shadow:
-
-- Thanh tab phía trên màu tối, tab bo góc trên, tab đang chọn sáng hơn
-- Nút `+` mở tab mới, nút `×` đóng tab
-- Ba nút cửa sổ đỏ, vàng, xanh
-- Thanh địa chỉ bo tròn cùng cụm Back, Forward, Reload
-- Khu vực website nền trắng
-
-## Cấu trúc dự án
-
-Hiện tại (Giai đoạn 1):
-
-```text
-PiBrowse/
-├── README.md
-├── ARCHITECTURE.md
-├── CHANGELOG.md
-├── ROADMAP.md
-├── BENCHMARKS.md
-├── .gitignore
-├── .gitattributes
-├── docs/
-│   ├── KNOWN_ISSUES.md
-│   └── TECHNICAL_PROPOSALS.md
-└── scripts/
-    └── check_env.sh
-```
-
-Cấu trúc mã nguồn dự kiến (sẽ tạo ở Giai đoạn 2–5):
+## Project Structure
 
 ```text
 PiBrowse/
 ├── CMakeLists.txt
+├── README.md
+├── ARCHITECTURE.md
+├── ROADMAP.md
+├── BENCHMARKS.md
+├── CHANGELOG.md
+├── PACKAGING.md
 ├── assets/
+│   ├── pibrowse.desktop
 │   └── style.css
+├── docs/
+│   ├── KNOWN_ISSUES.md
+│   └── TECHNICAL_PROPOSALS.md
+├── scripts/
+│   ├── check_env.sh
+│   └── run_pibrowse.sh
 └── src/
     ├── main.cpp
     ├── browser_window.hpp / .cpp
     ├── tab_manager.hpp / .cpp
     ├── web_view.hpp / .cpp
+    ├── storage.hpp / .cpp
     └── url_utils.hpp / .cpp
 ```
 
-## Cách chạy kiểm tra môi trường trên Raspberry Pi Zero 2 W
-
-Script [`scripts/check_env.sh`](scripts/check_env.sh) **chỉ đọc**, không cài đặt gói, không dùng `sudo` và không thay đổi bất kỳ cấu hình hệ thống nào.
+## Build & Run on Raspberry Pi Zero 2 W
 
 ```bash
-chmod +x scripts/check_env.sh
-./scripts/check_env.sh
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j1
+DISPLAY=:0 ./scripts/run_pibrowse.sh "https://example.com"
 ```
 
-Ghi lại toàn bộ kết quả xuất ra (hoặc lưu vào tệp `env-report-pi.txt` — đã được `.gitignore` bỏ qua):
+Always pass **`-j1`** on Pi Zero 2 W to prevent OOM during compilation.
 
-```bash
-./scripts/check_env.sh > env-report-pi.txt 2>&1
-cat env-report-pi.txt
-```
+Optional launcher A/B flags:
+- `--no-compositing` — enables `WEBKIT_DISABLE_COMPOSITING_MODE=1`
+- `--allow-dmabuf` — leaves DMA-BUF renderer enabled
 
-## Cấu trúc nhánh Git
+## Packaging (`.deb`)
 
-- `main`: Phiên bản ổn định (không merge/push khi chưa được cho phép)
-- `develop`: Nhánh tích hợp phát triển
-- `feature/gtk4-ui`: Giao diện GTK4 và CSS
-- `feature/webkit-engine`: Tích hợp WebKitGTK 6.0 và điều hướng
-- `feature/performance`: Phân tích và tối ưu RAM/CPU
-- `feature/testing`: Kiểm thử và đo đạc trên thiết bị thực tế
-- `docs`: Cập nhật tài liệu dự án
+See [PACKAGING.md](PACKAGING.md) for step-by-step `.deb` build and install instructions.
 
-## Tài liệu liên quan
+## Documentation
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — Kiến trúc kỹ thuật V1 đã thống nhất
-- [ROADMAP.md](ROADMAP.md) — Lộ trình 7 giai đoạn
-- [BENCHMARKS.md](BENCHMARKS.md) — Biểu mẫu đo RAM/CPU thực tế (chưa có số đo)
-- [CHANGELOG.md](CHANGELOG.md) — Nhật ký thay đổi
-- [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) — Vấn đề và rủi ro đã biết
-- [docs/TECHNICAL_PROPOSALS.md](docs/TECHNICAL_PROPOSALS.md) — Đề xuất tối ưu chờ kiểm chứng
+- [ARCHITECTURE.md](ARCHITECTURE.md) — V1.0 architecture & memory design
+- [ROADMAP.md](ROADMAP.md) — 7-stage roadmap
+- [BENCHMARKS.md](BENCHMARKS.md) — Verified Pi Zero 2 W measurements
+- [CHANGELOG.md](CHANGELOG.md) — Change log
+- [PACKAGING.md](PACKAGING.md) — Debian package (`.deb`) guide
+- [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) — Known issues and limitations
+- [docs/TECHNICAL_PROPOSALS.md](docs/TECHNICAL_PROPOSALS.md) — Optimization proposals

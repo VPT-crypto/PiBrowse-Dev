@@ -1,18 +1,17 @@
-/* Giao diện PiBrowse - Phong cách kết hợp Chrome & macOS tối giản */
-/* Lưu ý: Không bo góc hay đổ bóng lên window ngoài cùng trên X11/Openbox */
+/* PiBrowse 1.0.0 - Minimal Chrome + macOS GTK4 CSS */
+/* No outer window rounding or drop-shadows on X11/Openbox */
 
 window.pibrowse-window {
     background-color: #202124;
 }
 
-/* Thanh tab phía trên màu tối */
+/* Dark top tab bar */
 .tab-bar {
     background-color: #202124;
     padding: 6px 8px 0 10px;
     min-height: 36px;
 }
 
-/* Ba nút cửa sổ kiểu macOS (đỏ, vàng, xanh) */
 .win-controls {
     margin-right: 10px;
     margin-bottom: 6px;
@@ -29,35 +28,27 @@ button.win-btn {
     background-image: none;
 }
 
-button.win-close {
-    background-color: #ff5f57;
-}
-button.win-close:hover {
-    background-color: #ff3b30;
+button.win-close { background-color: #ff5f57; }
+button.win-close:hover { background-color: #ff3b30; }
+button.win-minimize { background-color: #febc2e; }
+button.win-minimize:hover { background-color: #f5a623; }
+button.win-maximize { background-color: #28c840; }
+button.win-maximize:hover { background-color: #1fb135; }
+
+.tab-scroll,
+.tab-strip {
+    background: transparent;
+    border: none;
 }
 
-button.win-minimize {
-    background-color: #febc2e;
-}
-button.win-minimize:hover {
-    background-color: #f5a623;
-}
-
-button.win-maximize {
-    background-color: #28c840;
-}
-button.win-maximize:hover {
-    background-color: #1fb135;
-}
-
-/* Tab bo góc phía trên, tab đang chọn sáng hơn */
+/* Rounded tabs: active tab is lighter, hibernated tabs are dimmed */
 .tab-item {
     background-color: #292a2d;
     color: #9aa0a6;
     border-radius: 8px 8px 0 0;
-    padding: 4px 8px 4px 12px;
+    padding: 2px 6px 2px 10px;
     margin-right: 2px;
-    min-width: 120px;
+    min-width: 108px;
     border: none;
 }
 
@@ -66,14 +57,22 @@ button.win-maximize:hover {
     color: #f1f3f4;
 }
 
-.tab-title-btn {
+.tab-item.hibernated {
+    color: #6c7278;
+}
+
+button.tab-title-btn {
     background: transparent;
     border: none;
     box-shadow: none;
-    padding: 0;
+    padding: 4px 2px;
     color: inherit;
     font-size: 12px;
     font-weight: 500;
+}
+
+button.tab-title-btn:hover {
+    background: transparent;
 }
 
 button.tab-close-btn {
@@ -84,7 +83,7 @@ button.tab-close-btn {
     min-width: 18px;
     min-height: 18px;
     padding: 0;
-    margin-left: 6px;
+    margin-left: 4px;
     border-radius: 999px;
     font-size: 12px;
 }
@@ -113,10 +112,10 @@ button.new-tab-btn:hover {
     color: #ffffff;
 }
 
-/* Thanh điều hướng & địa chỉ */
+/* Navigation toolbar */
 .nav-bar {
     background-color: #35363a;
-    padding: 6px 10px;
+    padding: 5px 8px;
     border-bottom: 1px solid #1a1b1e;
 }
 
@@ -127,36 +126,132 @@ button.nav-btn {
     color: #e8eaed;
     min-width: 28px;
     min-height: 28px;
-    padding: 0;
+    padding: 0 4px;
     border-radius: 999px;
     font-size: 14px;
 }
 
 button.nav-btn:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.10);
 }
 
 button.nav-btn:disabled {
     color: #6f7378;
 }
 
-entry.address-bar {
-    background-color: #202124;
-    color: #e8eaed;
-    caret-color: #8ab4f8;
+button.shield-on {
+    color: #81c995;
+}
+
+button.shield-off {
+    color: #7c8086;
+}
+
+/* Live RAM pill in toolbar */
+.ram-pill-btn > button {
+    background-color: #26282b;
+    color: #9aa0a6;
     border: 1px solid #484a4f;
     border-radius: 999px;
-    padding: 4px 14px;
-    min-height: 28px;
-    font-size: 13px;
+    padding: 0 9px;
+    min-height: 24px;
+    font-size: 11px;
+    font-weight: 600;
     box-shadow: none;
 }
 
-entry.address-bar:focus-within {
+.ram-pill-btn > button:hover {
+    background-color: #2e3136;
+    color: #e8eaed;
+}
+
+.ram-pill-btn.ram-low > button {
+    border-color: #f28b82;
+    color: #f28b82;
+}
+
+/* Rounded address bar pill */
+.address-pill {
+    background-color: #202124;
+    border: 1px solid #484a4f;
+    border-radius: 999px;
+    padding: 0 6px 0 10px;
+    min-height: 30px;
+}
+
+.address-pill:focus-within {
     border-color: #8ab4f8;
 }
 
-/* Thanh tiến trình tải trang mảnh 2px */
+.security-badge {
+    color: #9aa0a6;
+    font-size: 12px;
+    margin-right: 2px;
+}
+
+entry.address-entry {
+    background: transparent;
+    color: #e8eaed;
+    caret-color: #8ab4f8;
+    border: none;
+    box-shadow: none;
+    padding: 2px 4px;
+    font-size: 13px;
+}
+
+entry.address-entry:focus-within {
+    border: none;
+    box-shadow: none;
+}
+
+button.addr-icon-btn {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: #fdd663;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    border-radius: 999px;
+    font-size: 14px;
+}
+
+button.addr-icon-btn:disabled {
+    color: #5f6368;
+}
+
+button.addr-icon-btn:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+/* Optional compact bookmarks bar */
+.bookmarks-bar {
+    background-color: #2d2e31;
+    padding: 3px 10px;
+    border-bottom: 1px solid #1a1b1e;
+}
+
+button.bm-chip {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: #d2d5d9;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+button.bm-chip:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}
+
+.bm-empty {
+    color: #8a8f96;
+    font-size: 11px;
+}
+
+/* Thin 2px progress bar */
 progressbar.load-progress {
     min-height: 2px;
     background-color: #35363a;
@@ -174,8 +269,126 @@ progressbar.load-progress progress {
     border: none;
 }
 
-/* Khu vực website & trang tab mới hoàn toàn trắng */
+/* Find bar */
+.find-bar {
+    background-color: #2d2e31;
+    padding: 4px 10px;
+    border-bottom: 1px solid #1a1b1e;
+}
+
+entry.find-entry {
+    background-color: #202124;
+    color: #e8eaed;
+    border: 1px solid #484a4f;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 12px;
+}
+
+.find-case {
+    color: #d2d5d9;
+    font-size: 12px;
+}
+
+/* Popovers & dialogs */
+popover.pb-popover > contents {
+    background-color: #292a2d;
+    color: #e8eaed;
+    border: 1px solid #484a4f;
+    border-radius: 10px;
+    padding: 0;
+}
+
+.popover-box {
+    padding: 10px;
+    min-width: 240px;
+}
+
+.popover-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f1f3f4;
+}
+
+.muted-label {
+    color: #9aa0a6;
+    font-size: 11px;
+}
+
+button.popover-btn,
+button.popover-btn-small,
+button.menu-item-btn {
+    background-color: #35363a;
+    color: #e8eaed;
+    border: 1px solid #4a4d52;
+    border-radius: 6px;
+    box-shadow: none;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+button.popover-btn-small {
+    padding: 2px 8px;
+    font-size: 11px;
+}
+
+button.menu-item-btn {
+    background-color: transparent;
+    border: none;
+}
+
+button.popover-btn:hover,
+button.popover-btn-small:hover,
+button.menu-item-btn:hover {
+    background-color: #3f4146;
+}
+
+.dialog-root {
+    background-color: #292a2d;
+    color: #e8eaed;
+    padding: 14px;
+}
+
+/* Bottom-left hover link pill */
+.hover-pill {
+    background-color: rgba(32, 33, 36, 0.92);
+    color: #e8eaed;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 0 6px 0 0;
+}
+
+/* White web content & completely blank white new tab */
 .content-area,
-.blank-page {
+.blank-page,
+.crash-page {
     background-color: #ffffff;
+}
+
+.crash-page {
+    padding: 24px;
+}
+
+.crash-title {
+    color: #202124;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.crash-detail {
+    color: #5f6368;
+    font-size: 13px;
+}
+
+button.crash-reload-btn {
+    background-color: #202124;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 13px;
+}
+
+button.crash-reload-btn:hover {
+    background-color: #35363a;
 }

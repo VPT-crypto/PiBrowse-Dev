@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=PiBrowse
+Comment=Lightweight GTK4 + WebKitGTK 6.0 browser for Raspberry Pi Zero 2 W
+Exec=env GSK_RENDERER=cairo WEBKIT_DISABLE_DMABUF_RENDERER=1 GTK_A11Y=none MALLOC_ARENA_MAX=2 pibrowse %u
+Icon=web-browser
+Terminal=false
+Type=Application
+Categories=Network;WebBrowser;

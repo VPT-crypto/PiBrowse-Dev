@@ -1,19 +1,19 @@
-# Lộ trình phát triển PiBrowse V1 (ROADMAP)
+# Roadmap
 
-Dự án được phát triển tuần tự qua **7 giai đoạn**. Mỗi giai đoạn đều phải có kiểm tra thực tế và báo cáo kết quả bằng tiếng Việt trước khi chuyển sang giai đoạn tiếp theo.
+PiBrowse follows a 7-stage engineering process targeting **Raspberry Pi Zero 2 W (512 MB RAM, `armhf`)**.
 
-| Giai đoạn | Tên giai đoạn | Trạng thái | Tiêu chí hoàn thành |
+| Stage | Description | Status | Summary / Next Gate |
 | --- | --- | --- | --- |
-| 1 | Kiểm tra môi trường Raspberry Pi và thư viện | **Hoàn tất** | Đã xác nhận `armhf`, Raspbian 13 Trixie, `X11 + Openbox`, `VC4 V3D 2.1`, `bwrap`/`xdg-dbus-proxy`, và cài xong `cmake 3.31.6`, `libgtk-4-dev 4.18.6`, `libwebkitgtk-6.0-dev 2.48.0` (100% `:armhf`/`:all`). |
-| 2 | Tạo cửa sổ GTK4 đầu tiên | **Hoàn tất** | Đã biên dịch sạch (`-j1`, `Release`) và chạy trên `DISPLAY=:0`; phát hiện fallback `GskVulkanRenderer`/`libvulkan_lvp.so` (`89,524 kB` PSS) vs `GSK_RENDERER=cairo` (`57,999 kB` PSS, -35.2%). |
-| 3 | Tích hợp WebKitGTK 6.0 | **Hoàn tất (kèm kiểm chứng trực quan ở GĐ4)** | Build sạch (`GNU 14.2.0`, `-j1`, `Release`), JS OK (`title: JS_OK`), `bwrap` OK. A/B `example.com`: `cairo` + `WEBKIT_DISABLE_DMABUF_RENDERER=1` tải hoàn tất (`155.5 MiB` PSS); mặc định chưa xong sau 8s (`96.6%` CPU). |
-| 4 | Dựng giao diện PiBrowse | **Sẵn sàng** | Áp dụng `assets/style.css` phong cách Chrome + macOS tối giản: thanh tab tối, 3 nút đỏ/vàng/xanh, tab bo góc, thanh địa chỉ bo tròn, Back/Forward/Reload, vùng web nền trắng, không animation dư thừa. |
-| 5 | Hoàn thiện chức năng tab và điều hướng | Chưa bắt đầu | Hoàn tất `url_utils` (URL/tìm kiếm), mở/đóng/chuyển tab, lazy-init tab mới trắng, tiến độ tải mảnh, xử lý lỗi tải và crash web process, phím tắt cơ bản. |
-| 6 | Kiểm thử trên Raspberry Pi Zero 2 W | Chưa bắt đầu | Kiểm thử độ ổn định thực tế với nhiều loại website (nhẹ, có JS vừa/nặng), mở/đóng tab lặp lại, kiểm tra sandbox, Wayland/X11, rò rỉ tham chiếu/bộ nhớ. |
-| 7 | Đo RAM, CPU và tối ưu | Chưa bắt đầu | Đo thực tế và cập nhật `BENCHMARKS.md`; phân tích đề xuất trong `docs/TECHNICAL_PROPOSALS.md`; chỉ triển khai tối ưu sau khi được duyệt và đo lại trước/sau. |
+| 1 | Environment & library verification | **Done** | Verified Raspbian 13 Trixie `armhf`, `X11 + Openbox`, `VC4 V3D 2.1`, `bwrap`; installed `cmake 3.31.6`, `gtk4 4.18.6`, `webkitgtk-6.0 2.48.0`. |
+| 2 | First GTK4 window | **Done** | Measured `GskVulkanRenderer` (`89,524 kB` PSS) vs `GSK_RENDERER=cairo` (`57,999 kB` PSS, -35.2%). |
+| 3 | WebKitGTK 6.0 integration PoC | **Done** | Verified JS (`JS_OK`), `bwrap` sandbox, and A/B `example.com` (`DISABLE_DMABUF_RENDERER=1` required on X11/VC4). |
+| 4 | Initial PiBrowse UI & `.deb` guide | **Done** | Chrome + macOS minimal chrome and `PACKAGING.md`. Observed >400 MB RAM growth on heavy browsing without caps. |
+| 5 | PiBrowse 1.0.0 full overhaul | **Code complete (awaiting Pi build)** | Memory pressure caps, disabled page cache, `DOCUMENT_VIEWER` cache model, auto/manual tab hibernation, native ad/tracker shield, HTML5/MSE video + Lite YouTube, downloads, bookmarks, history, find-in-page, zoom, shortcuts, TLS/crash safety. |
+| 6 | Real hardware validation on Pi Zero 2 W | **Ready** | Compile `-j1` (`Release`), test multi-tab stability, `m.youtube.com` video playback, downloads, 10x navigation & tab cycles, build `.deb` `1.0.0`. |
+| 7 | Benchmarking & iterative tuning | Pending | Populate `BENCHMARKS.md` with 1.0.0 measurements; A/B test `--no-compositing`, `MALLOC_ARENA_MAX`, and GStreamer codec packages; review `docs/TECHNICAL_PROPOSALS.md`. |
 
-## Nguyên tắc cổng kiểm duyệt
+## Guardrails
 
-- Không bỏ qua Giai đoạn 1 (kiểm tra tương thích thực tế trên `armhf`).
-- Hỏi ý kiến trước khi cài đặt/gỡ gói hệ thống, thay đổi cấu hình Pi, xóa dữ liệu, ghi đè mã nguồn hiện có, merge vào `main`, push GitHub hoặc thay đổi công nghệ lõi.
-- Không triển khai các ý tưởng tối ưu chưa kiểm chứng khi chưa cập nhật vào `docs/TECHNICAL_PROPOSALS.md` và đo đạc thực tế.
+- Always verify real runtime numbers on Pi Zero 2 W; never fabricate benchmarks.
+- Ask before installing/removing system packages, changing Pi OS config (ZRAM/swap/GPU), pushing to GitHub, or merging into `main`.
+- Keep JavaScript enabled and the New Tab page blank white.
